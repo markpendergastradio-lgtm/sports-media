@@ -94,7 +94,7 @@ ul.tips{margin:6px 0 0;padding-left:20px} ul.tips li{margin:2px 0}
 
   <section class="card">
     <h2>3. Rewrite the script</h2>
-    <p>Rewrite the bulletin in your own words, as if you were reading it on Youths Choice. Keep the facts right, but change the wording, the order and the links between stories.</p>
+    <p>Rewrite the bulletin in your own words, as if you were reading it on Youths Choice. Keep the facts right, but change the wording, the order and the links between stories. When you're happy, add your name and press <b>Send to Mr Pendergast</b>. Sending again replaces your earlier version.</p>
     <ul class="tips">
       <li>Lead with the story you think matters most to your listeners.</li>
       <li>Short sentences. One idea per sentence. Write numbers the way you say them.</li>
@@ -111,7 +111,8 @@ ul.tips{margin:6px 0 0;padding-left:20px} ul.tips li{margin:2px 0}
     </div>
     <label class="f">Your script<textarea id="rewrite" placeholder="Fix Radio Sport… Good morning, I'm…"></textarea></label>
     <div class="row no-print" style="margin-top:12px">
-      <button class="btn" type="button" id="copy">Copy script</button>
+      <button class="btn" type="button" id="send">Send to Mr Pendergast</button>
+      <button class="btn ghost" type="button" id="copy">Copy script</button>
       <button class="btn ghost" type="button" id="dl">Download .txt</button>
       <button class="btn ghost" type="button" id="print">Print</button>
       <button class="btn ghost" type="button" id="clear">Clear</button>
@@ -123,6 +124,7 @@ ul.tips{margin:6px 0 0;padding-left:20px} ul.tips li{margin:2px 0}
 <script>
 (function(){
   var KEY='ga-bulletin-rewrite-v1', WPS=3;
+  var ENDPOINT='https://script.google.com/macros/s/AKfycbwMpw3NCRjMCoFK1YfhaHkk8KLqmOn_Tdefy5b7AStFBOvUJpTNW0W-PVwQwzoYrIRnAQ/exec', BULLETIN='Fix Radio Sport – Johnny Gould';
   var aud=document.getElementById('aud'), ta=document.getElementById('rewrite'), nm=document.getElementById('name');
   var savedEl=document.getElementById('saved');
   function words(t){ t=t.replace(/\[[^\]]*\]/g,' ').trim(); return t?t.split(/\s+/).length:0; }
@@ -169,6 +171,22 @@ ul.tips{margin:6px 0 0;padding-left:20px} ul.tips li{margin:2px 0}
     a.href=URL.createObjectURL(new Blob([full()],{type:'text/plain'}));
     a.download=n+'_sports_bulletin_rewrite.txt'; a.click();
     setTimeout(function(){URL.revokeObjectURL(a.href);},1000);
+  });
+  document.getElementById('send').addEventListener('click',function(){
+    var b=this;
+    if(!nm.value.trim()){ savedEl.textContent='Add your name first'; nm.focus(); return; }
+    if(!ta.value.trim()){ savedEl.textContent='Write your script first'; ta.focus(); return; }
+    b.disabled=true; b.textContent='Sending…';
+    fetch(ENDPOINT,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},
+      body:JSON.stringify({name:nm.value.trim(),text:ta.value,bulletin:BULLETIN})})
+    .then(function(r){return r.json();})
+    .then(function(j){
+      if(!j.ok) throw new Error(j.error||'Not sent');
+      savedEl.textContent=j.updated?'Sent – your earlier version was replaced':'Sent to Mr Pendergast';
+      b.textContent='Sent ✓';
+    })
+    .catch(function(){ savedEl.textContent='Not sent – check your connection, or download a copy'; b.textContent='Send to Mr Pendergast'; })
+    .finally(function(){ b.disabled=false; setTimeout(function(){ if(b.textContent==='Sent ✓') b.textContent='Send again'; },2500); });
   });
   document.getElementById('print').addEventListener('click',function(){ window.print(); });
   document.getElementById('clear').addEventListener('click',function(){
