@@ -61,6 +61,12 @@ textarea{min-height:360px;resize:vertical;line-height:1.6}
 .bb figcaption{font-size:13px;color:var(--muted);margin-top:6px}
 .bb figure{margin:0}
 @media (max-width:620px){.bb{grid-template-columns:1fr}.bb figure{max-width:320px}}
+.keys{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:10px 0 0}
+.keys label{display:flex;gap:10px;align-items:flex-start;background:var(--soft);border-radius:8px;padding:12px 14px;cursor:pointer}
+.keys input{margin-top:5px;width:18px;height:18px;accent-color:var(--g3);flex:none}
+@media (max-width:620px){.keys{grid-template-columns:1fr}}
+.keys b{display:block;font:700 16px/1.3 var(--display)}
+.keys span{font-size:14px;color:var(--muted)}
 ul.tips{margin:6px 0 0;padding-left:20px} ul.tips li{margin:2px 0}
 #saved{font:500 12px var(--mono);color:var(--muted)}
 @media print{.mast,.no-print,audio,.speed{display:none!important} body{background:#fff;color:#000} .card{border:0}}
@@ -180,6 +186,17 @@ ul.tips{margin:6px 0 0;padding-left:20px} ul.tips li{margin:2px 0}
   </section>
 
   <section class="card">
+    <h2>Key things to think about</h2>
+    <p>Check your script against these before you send it. Tick each one off when you're happy.</p>
+    <div class="keys" id="keys">
+      <label><input type="checkbox" data-k="mates"><div><b>Does it sound friendly, like mates?</b><span>Chatty and warm, like you're talking football in the van, not reading the news.</span></div></label>
+      <label><input type="checkbox" data-k="sharp"><div><b>Is it short, sharp and to the point?</b><span>One idea per sentence, no waffle. Listeners are working, so they need to get it first time.</span></div></label>
+      <label><input type="checkbox" data-k="opinion"><div><b>A little opinion, but not too much?</b><span>A quick line of your own ("just what Palace needed") adds personality. Keep it to a line or two: the facts come first.</span></div></label>
+      <label><input type="checkbox" data-k="lead"><div><b>Does it lead with the Premier League or the biggest story?</b><span>Open with the story your listeners care about most, usually Premier League clubs or the big talking point of the day.</span></div></label>
+    </div>
+  </section>
+
+  <section class="card">
     <h2>3. Rewrite the script</h2>
     <p>Rewrite the bulletin in your own words, as if you were reading it on Youths Choice. Keep the facts right, but change the wording, the order and the links between stories. Think about who will be listening: Youths Choice's audience is students, not tradespeople, so what would you lead with, and how would you say it? When you're happy, add your name and press <b>Send to Mr Pendergast</b>. Sending again replaces your earlier version.</p>
     <ul class="tips">
@@ -241,6 +258,12 @@ ul.tips{margin:6px 0 0;padding-left:20px} ul.tips li{margin:2px 0}
   ta.addEventListener('input',function(){update();save();});
   nm.addEventListener('input',save);
 
+  var KK='ga-bulletin-keys-v1', kd={};
+  try{ kd=JSON.parse(localStorage.getItem(KK)||'{}'); }catch(e){}
+  document.querySelectorAll('#keys input').forEach(function(c){
+    c.checked=!!kd[c.dataset.k];
+    c.addEventListener('change',function(){ kd[c.dataset.k]=c.checked; try{localStorage.setItem(KK,JSON.stringify(kd));}catch(e){} });
+  });
   document.getElementById('speed').addEventListener('click',function(e){
     var b=e.target.closest('button'); if(!b) return;
     aud.playbackRate=parseFloat(b.dataset.r);
