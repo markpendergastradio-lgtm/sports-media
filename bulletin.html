@@ -56,6 +56,11 @@ textarea{min-height:360px;resize:vertical;line-height:1.6}
 .ld h3{margin:0 0 4px;font:700 16px var(--display)}
 .ld ul{margin:0;padding-left:18px}
 .src{font-size:13px;color:var(--muted)}
+.bb{display:grid;grid-template-columns:minmax(0,260px) 1fr;gap:18px;align-items:start}
+.bb img{width:100%;height:auto;border-radius:12px;display:block}
+.bb figcaption{font-size:13px;color:var(--muted);margin-top:6px}
+.bb figure{margin:0}
+@media (max-width:620px){.bb{grid-template-columns:1fr}.bb figure{max-width:320px}}
 ul.tips{margin:6px 0 0;padding-left:20px} ul.tips li{margin:2px 0}
 #saved{font:500 12px var(--mono);color:var(--muted)}
 @media print{.mast,.no-print,audio,.speed{display:none!important} body{background:#fff;color:#000} .card{border:0}}
@@ -90,7 +95,7 @@ ul.tips{margin:6px 0 0;padding-left:20px} ul.tips li{margin:2px 0}
     <p class="meta">Source: Nielsen figures, as quoted in Fix Radio's press release, September 2025.</p>
     <p>Notice how the bulletin is built for that audience:</p>
     <ul class="tips">
-      <li><b>The sponsor fits the listener.</b> "Powered by" a plasterboard finishing brand: a product the people listening actually buy and use.</li>
+      <li><b>The sponsor fits the listener.</b> "Powered by" Toupret, a plasterboard finishing brand: a product the people listening actually buy and use.</li>
       <li><b>It's short and easy to follow.</b> Listeners are working, not sitting still, so each story is one or two sentences and the scores are said in full.</li>
       <li><b>It leads with British clubs.</b> Palace, Celtic, Bournemouth, Sunderland: the teams this audience follows and talks about on site.</li>
       <li><b>It looks ahead.</b> It ends with tonight's games, so listeners know what to watch or follow later.</li>
@@ -121,14 +126,36 @@ ul.tips{margin:6px 0 0;padding-left:20px} ul.tips li{margin:2px 0}
     </div>
     <p><b>Issues that matter to them:</b> mental health and loneliness are big issues in the trades, so the station has made programmes about them and funds counselling.</p>
     <p><b>What this means for a sports bulletin:</b> keep it upbeat and chatty, make every word easy to follow over site noise, and talk about football the way you would with mates in the van.</p>
-    <p class="src">Sources: <a href="https://www.pressreader.com/usa/the-guardian-usa/20240302/282218015740798" target="_blank" rel="noopener">The Guardian, March 2024</a> · <a href="https://www.cityam.com/?p=2257083" target="_blank" rel="noopener">City A.M.</a> · Fix Radio press releases</p>
+    <p class="src">Sources: <a href="https://www.fixradio.co.uk/fix-feed/construction-news/post/the-bald-builders-launch-breakfast-show-on-fix-radio" target="_blank" rel="noopener">Fix Radio</a> · <a href="https://en.wikipedia.org/wiki/The_Bald_Builders" target="_blank" rel="noopener">The Bald Builders (Wikipedia)</a> · <a href="https://www.pressreader.com/usa/the-guardian-usa/20240302/282218015740798" target="_blank" rel="noopener">The Guardian, March 2024</a> · <a href="https://www.cityam.com/?p=2257083" target="_blank" rel="noopener">City A.M.</a> · Fix Radio press releases</p>
+  </section>
+
+  <section class="card">
+    <h2>The breakfast show: The Bald Builders Breakfast</h2>
+    <div class="bb">
+      <figure>
+        <img src="img/bald-builders-breakfast.jpg" alt="The Bald Builders Breakfast show artwork: the two presenters in black T-shirts pointing at the camera, under an orange and white logo" width="700" height="655" loading="lazy">
+        <figcaption>The Bald Builders Breakfast, in partnership with TradePoint.</figcaption>
+      </figure>
+      <div>
+        <p>To understand who Fix Radio is for, look at its breakfast show. <b>The Bald Builders, Brad Hanson and Sam Hughes</b>, are working builders who made their name on Facebook and YouTube before Fix Radio gave them a show in 2020.</p>
+        <ul class="tips">
+          <li><b>Built for the trade's day.</b> It's on weekdays from 6am to 9am, while listeners are driving to the job and starting work.</li>
+          <li><b>Real builders on air.</b> They present from a studio in a storage unit that they built themselves.</li>
+          <li><b>Banter and bangers.</b> Brad describes it as full of "banter, bangers, and laughs".</li>
+          <li><b>Sponsored by a trade brand.</b> TradePoint, the trade side of B&amp;Q, backs the show. Toupret, the plasterboard finishing brand that sponsors our sports bulletin, was its launch partner.</li>
+          <li><b>Listeners join in.</b> They message the show on WhatsApp all day.</li>
+          <li><b>Award-winning.</b> It was nominated for Best New Show at the 2023 ARIAs, and won silver for Best Music Breakfast Show in 2025.</li>
+        </ul>
+        <p><b>Think about it:</b> the sports bulletin sits inside shows like this. How does that change the way you'd write and read it?</p>
+      </div>
+    </div>
   </section>
 
   <section class="card">
     <h2>2. Read the transcript</h2>
     <p class="meta">Fix Radio Sport · Johnny Gould · <span id="origWords"></span> words of script, plus two clips</p>
     <div class="script" id="script">
-      <p class="stab">Fix Radio Sport, powered by Tupray's plasterboard finishing solutions.</p>
+      <p class="stab">Fix Radio Sport, powered by Toupret plasterboard finishing solutions.</p>
       <p>Good morning, sports fans. I'm Johnny Gould.</p>
       <p>The Europa League provided late winning drama and record runs for our British clubs. Crystal Palace came from behind to beat Real Sociedad two-one last night, Jean-Philippe Mateta converting a penalty before Dwight McNeil sealed it late at Selhurst Park. Just the confidence booster new boss Thomas Frank was looking for, although the drama of the game took its toll on him.</p>
       <p class="clip"><b>Clip · Thomas Frank</b>"We went brave. We went with the offensive, um, substitutions and kept two strikers on the pitch, and that paid off. And then I think we all were close to get a heart attack last five minutes."</p>
