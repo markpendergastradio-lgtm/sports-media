@@ -56,19 +56,19 @@ audio{width:100%;margin-top:8px}
 
 .brief{padding:0;overflow:hidden}
 .brief .bh{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 14px;border-bottom:1px solid var(--rule);background:var(--tint)}
-.brief .bh h2{margin:0}
+.brief .bh h2{margin:0;font-size:1.15rem}
 .brief .bh button{padding:3px 10px;font-size:.78rem}
-.brief .stage{position:relative;min-height:210px}
-.brief .sl{display:none;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:22px;align-items:center;padding:18px 22px}
+.brief .stage{position:relative;min-height:320px}
+.brief .sl{display:none;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:32px;align-items:center;padding:28px 32px}
 .brief .sl.on{display:grid}
-.brief .sl h3{margin:0 0 6px;font-size:1.15rem;color:var(--ink)}
-.brief .sl p{margin:0 0 6px;font-size:.92rem}
-.brief .sl ul{margin:4px 0 6px;padding-left:18px;font-size:.9rem}
+.brief .sl h3{margin:0 0 10px;font-size:1.6rem;color:var(--ink)}
+.brief .sl p{margin:0 0 10px;font-size:1.12rem;line-height:1.55}
+.brief .sl ul{margin:4px 0 10px;padding-left:22px;font-size:1.1rem;line-height:1.6}
 .brief .vis{display:flex;justify-content:center}
-.brief .vis svg{width:100%;max-width:340px;height:auto}
+.brief .vis svg{width:100%;max-width:480px;height:auto}
 .brief .nav{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 14px;border-top:1px solid var(--rule)}
 .brief .dots{display:flex;gap:6px}
-.brief .dots button{width:10px;height:10px;padding:0;border-radius:50%;background:var(--rule);border:0}
+.brief .dots button{width:12px;height:12px;padding:0;border-radius:50%;background:var(--rule);border:0}
 .brief .dots button[aria-current="true"]{background:var(--teal)}
 .brief .nav .n{font-size:.78rem;color:var(--muted);min-width:44px;text-align:center}
 .brief.min .stage,.brief.min .nav{display:none}
@@ -79,10 +79,10 @@ audio{width:100%;margin-top:8px}
 <section class="card brief" id="brief" aria-roledescription="slideshow" aria-label="Task briefing">
 <div class="bh"><h2>Task briefing</h2><button type="button" class="ghost" id="bMin" aria-expanded="true">Hide</button></div>
 <div class="stage">
-<div class="sl on" role="group" aria-label="Slide 1 of 6"><div><h3>Your task</h3><p>Make a <b>Youths Choice station ident</b> between 8 and 30 seconds long, using Rhys’s voiceover with sound effects and music underneath.</p><p>You build it in the mixer below, check it, then export an MP3.</p></div><div class="vis"><svg viewBox="0 0 340 100" role="img" aria-label="Timeline from 0 to 30 seconds with the 8 to 30 second range highlighted">
-<rect x="10" y="40" width="320" height="20" fill="#E8F3F2" stroke="#D2E2E3"/><rect x="95" y="40" width="235" height="20" fill="#188480" opacity=".85"/>
-<g font-size="10" fill="#22333B" text-anchor="middle"><text x="12" y="78">0 s</text><text x="95" y="78">8 s</text><text x="326" y="78">30 s</text></g>
-<text x="212" y="30" font-size="11" fill="#15706D" text-anchor="middle" font-weight="600">Your ident fits in here</text></svg></div></div>
+<div class="sl on" role="group" aria-label="Slide 1 of 6"><div><h3>Your task</h3><p>Make a <b>Youths Choice station ident</b> between 3 and 5 seconds long, using Rhys’s voiceover with sound effects and music underneath.</p><p>You build it in the mixer below, check it, then export an MP3.</p></div><div class="vis"><svg viewBox="0 0 340 100" role="img" aria-label="Timeline from 0 to 6 seconds with the 3 to 5 second range highlighted">
+<rect x="10" y="40" width="320" height="20" fill="#E8F3F2" stroke="#D2E2E3"/><rect x="170" y="40" width="107" height="20" fill="#188480" opacity=".85"/>
+<g font-size="10" fill="#22333B" text-anchor="middle"><text x="12" y="78">0 s</text><text x="170" y="78">3 s</text><text x="277" y="78">5 s</text><text x="326" y="78">6 s</text></g>
+<text x="223" y="30" font-size="11" fill="#15706D" text-anchor="middle" font-weight="600">Your ident fits in here</text></svg></div></div>
 <div class="sl" role="group" aria-label="Slide 2 of 6"><div><h3>What an ident does</h3><p>An ident, or sweeper, is a short piece of station imaging. It tells listeners which station they’re on and moves the show from one item to the next.</p><p>Good ones are short and easy to recognise.</p></div><div class="vis"><svg viewBox="0 0 340 100" role="img" aria-label="Running order: song, ident, presenter link, ident, song">
 <g font-size="10" text-anchor="middle" fill="#fff">
 <rect x="4" y="34" width="70" height="30" fill="#3578AB"/><text x="39" y="53">Song</text>
@@ -91,7 +91,7 @@ audio{width:100%;margin-top:8px}
 <rect x="216" y="34" width="44" height="30" fill="#e2b23a"/><text x="238" y="53" fill="#14232a">Ident</text>
 <rect x="266" y="34" width="70" height="30" fill="#3578AB"/><text x="301" y="53">Song</text></g>
 <text x="170" y="86" font-size="10" fill="#5C5C5B" text-anchor="middle">Idents sit between items on the log</text></svg></div></div>
-<div class="sl" role="group" aria-label="Slide 3 of 6"><div><h3>Lay out your tracks</h3><ul><li>Track 1: Rhys’s Youths Choice voiceover</li><li>Tracks 2 and 3: sound effects such as whooshes, stabs and crowd</li><li>Track 4: a music bed</li></ul><p>Drag sounds from the library onto a track. You need at least three sound effects or beds.</p></div><div class="vis"><svg viewBox="0 0 340 114" role="img" aria-label="Four tracks: voiceover on Track 1, sound effects on Tracks 2 and 3, a music bed on Track 4"><text x="0" y="19" font-size="10" fill="#22333B" font-weight="600">1 Voice</text><rect x="62" y="4" width="270" height="22" fill="#fff" stroke="#D2E2E3"/><rect x="102" y="7" width="150" height="16" fill="#3578AB"/><text x="106" y="19" font-size="9" fill="#fff">Rhys VO</text><text x="0" y="47" font-size="10" fill="#22333B" font-weight="600">2 SFX</text><rect x="62" y="32" width="270" height="22" fill="#fff" stroke="#D2E2E3"/><rect x="66" y="35" width="40" height="16" fill="#188480"/><text x="70" y="47" font-size="9" fill="#fff">whoosh</text><rect x="262" y="35" width="40" height="16" fill="#188480"/><text x="266" y="47" font-size="9" fill="#fff">stab</text><text x="0" y="75" font-size="10" fill="#22333B" font-weight="600">3 SFX</text><rect x="62" y="60" width="270" height="22" fill="#fff" stroke="#D2E2E3"/><rect x="92" y="63" width="46" height="16" fill="#188480"/><text x="96" y="75" font-size="9" fill="#fff">crowd</text><text x="0" y="103" font-size="10" fill="#22333B" font-weight="600">4 Bed</text><rect x="62" y="88" width="270" height="22" fill="#fff" stroke="#D2E2E3"/><rect x="66" y="91" width="250" height="16" fill="#6c5a9c"/><text x="70" y="103" font-size="9" fill="#fff">music bed</text></svg></div></div>
+<div class="sl" role="group" aria-label="Slide 3 of 6"><div><h3>Lay out your tracks</h3><ul><li>Track 1: Rhys’s Youths Choice voiceover</li><li>Tracks 2 and 3: sound effects such as whooshes, stabs and crowd</li><li>Track 4: a music bed</li></ul><p>Drag sounds from the library onto a track. You need at least three sound effects or beds.</p></div><div class="vis"><svg viewBox="0 0 340 114" role="img" aria-label="Four tracks: voiceover on Track 1, sound effects on Tracks 2 and 3, a music bed on Track 4"><text x="0" y="19" font-size="10" fill="#22333B" font-weight="600">1 Voice</text><rect x="62" y="4" width="270" height="22" fill="#fff" stroke="#D2E2E3"/><rect x="102" y="7" width="150" height="16" fill="#3578AB"/><text x="106" y="19" font-size="9" fill="#fff">Rhys VO</text><text x="0" y="47" font-size="10" fill="#22333B" font-weight="600">2 SFX</text><rect x="62" y="32" width="270" height="22" fill="#fff" stroke="#D2E2E3"/><rect x="66" y="35" width="40" height="16" fill="#188480"/><text x="70" y="47" font-size="9" fill="#fff">whoosh</text><text x="0" y="75" font-size="10" fill="#22333B" font-weight="600">3 SFX</text><rect x="62" y="60" width="270" height="22" fill="#fff" stroke="#D2E2E3"/><rect x="92" y="63" width="46" height="16" fill="#188480"/><text x="96" y="75" font-size="9" fill="#fff">crowd</text><text x="0" y="103" font-size="10" fill="#22333B" font-weight="600">4 Bed</text><rect x="62" y="88" width="270" height="22" fill="#fff" stroke="#D2E2E3"/><rect x="66" y="91" width="250" height="16" fill="#6c5a9c"/><text x="70" y="103" font-size="9" fill="#fff">music bed</text></svg></div></div>
 <div class="sl" role="group" aria-label="Slide 4 of 6"><div><h3>Shape the voice</h3><p>Turn on at least one Track 1 voice effect. High-pass, presence EQ and the compressor make the voice clearer; reverb, echo and the phone band add character.</p><p>Listen back after each change and keep only what helps.</p></div><div class="vis"><svg viewBox="0 0 340 90" role="img" aria-label="Voice chain: voice, high-pass, EQ, compressor, out"><rect x="4" y="28" width="56" height="32" fill="#3578AB"/><text x="32" y="48" font-size="10" fill="#fff" text-anchor="middle">Voice</text><path d="M61 44 h9" stroke="#5C5C5B" stroke-width="2"/><path d="M68 40 l4 4 -4 4" fill="none" stroke="#5C5C5B" stroke-width="2"/><rect x="72" y="28" width="56" height="32" fill="#188480"/><text x="100" y="48" font-size="10" fill="#fff" text-anchor="middle">High-pass</text><path d="M129 44 h9" stroke="#5C5C5B" stroke-width="2"/><path d="M136 40 l4 4 -4 4" fill="none" stroke="#5C5C5B" stroke-width="2"/><rect x="140" y="28" width="56" height="32" fill="#188480"/><text x="168" y="48" font-size="10" fill="#fff" text-anchor="middle">EQ</text><path d="M197 44 h9" stroke="#5C5C5B" stroke-width="2"/><path d="M204 40 l4 4 -4 4" fill="none" stroke="#5C5C5B" stroke-width="2"/><rect x="208" y="28" width="56" height="32" fill="#188480"/><text x="236" y="48" font-size="10" fill="#fff" text-anchor="middle">Comp</text><path d="M265 44 h9" stroke="#5C5C5B" stroke-width="2"/><path d="M272 40 l4 4 -4 4" fill="none" stroke="#5C5C5B" stroke-width="2"/><rect x="276" y="28" width="56" height="32" fill="#3578AB"/><text x="304" y="48" font-size="10" fill="#fff" text-anchor="middle">Out</text><text x="170" y="80" font-size="10" fill="#5C5C5B" text-anchor="middle">Turn one or more on, then listen back</text></svg></div></div>
 <div class="sl" role="group" aria-label="Slide 5 of 6"><div><h3>Balance the mix</h3><ul><li>Keep the voice 6 to 10 dB louder than the effects while Rhys is speaking</li><li>Pull effects down with clip gain or the track faders, and fade beds in and out</li><li>Keep peaks below −1 dB so nothing clips</li></ul></div><div class="vis"><svg viewBox="0 0 340 110" role="img" aria-label="Level bars: voice about 8 dB above the effects, peaks under minus 1 dB">
 <line x1="40" y1="16" x2="330" y2="16" stroke="#C8382F" stroke-dasharray="4 3"/><text x="330" y="11" font-size="9" fill="#C8382F" text-anchor="end">−1 dB ceiling</text>
@@ -101,7 +101,7 @@ audio{width:100%;margin-top:8px}
 <line x1="40" y1="100" x2="330" y2="100" stroke="#D2E2E3"/></svg></div></div>
 <div class="sl" role="group" aria-label="Slide 6 of 6"><div><h3>Check and export</h3><p>Press <b>Check my mix</b>, fix anything without a tick, then check again.</p><p>When every check passes, export the MP3 and name it with your first name, surname initial, date and “Ident”, for example <i>JadeS021226 Ident</i>.</p></div><div class="vis"><svg viewBox="0 0 340 110" role="img" aria-label="Check my mix ticks, then export MP3">
 <rect x="10" y="10" width="190" height="90" fill="#fff" stroke="#D2E2E3"/>
-<g font-size="10" fill="#22333B"><text x="22" y="32">✓ 8 to 30 seconds</text><text x="22" y="50">✓ Voice with an effect</text><text x="22" y="68">✓ 3+ SFX or beds</text><text x="22" y="86">✓ Voice on top, no clipping</text></g>
+<g font-size="10" fill="#22333B"><text x="22" y="32">✓ 3 to 5 seconds</text><text x="22" y="50">✓ Voice with an effect</text><text x="22" y="68">✓ 3+ SFX or beds</text><text x="22" y="86">✓ Voice on top, no clipping</text></g>
 <path d="M210 55 h26" stroke="#5C5C5B" stroke-width="2"/><path d="M234 50 l6 5 -6 5" fill="none" stroke="#5C5C5B" stroke-width="2"/>
 <rect x="246" y="38" width="88" height="34" fill="#188480"/><text x="290" y="59" font-size="11" fill="#fff" text-anchor="middle">⬇ Export MP3</text></svg></div></div>
 </div>
@@ -166,7 +166,7 @@ audio{width:100%;margin-top:8px}
 
 <section class="card">
   <h2>Your job</h2>
-  <div class="task"><b>Youths Choice station ident.</b> Make a 8 to 30 second ident: the voiceover on Track 1 with at least one effect, at least three sound effects or beds on Tracks 2 to 4, the voice clearly on top, and no clipping.</div>
+  <div class="task"><b>Youths Choice station ident.</b> Make a 3 to 5 second ident: the voiceover on Track 1 with at least one effect, at least three sound effects or beds on Tracks 2 to 4, the voice clearly on top, and no clipping.</div>
   <div class="row"><button id="check">Check my mix</button><button class="ghost" id="clear">Clear timeline</button></div>
   <ul class="checks" id="checks"></ul>
   <div class="readout"><div><span>Mix peak</span><b id="rPeak">–</b></div><div><span>Mix loudness</span><b id="rLoud">–</b></div><div><span>Voice over SFX</span><b id="rGap">–</b></div></div>
@@ -456,7 +456,7 @@ $('#check').onclick=async()=>{
       [clips.some(c=>c.track===0),'Voiceover on Track 1'],
       [st.hp||st.eq||st.cmp||st.ph||st.rv||st.dl,'At least one effect on the voice'],
       [others>=3,'At least three clips on Tracks 2 to 4 (yours '+others+')'],
-      [len>=8&&len<=30,'Ident is 8 to 30 seconds long (yours '+len.toFixed(1)+' s)'],
+      [len>=3&&len<=5,'Ident is 3 to 5 seconds long (yours '+len.toFixed(1)+' s)'],
       [m.peak<-1,'Peaks below −1 dB, no clipping (yours '+m.peak.toFixed(1)+' dB)'],
       [g!=null&&g>=6,'Voice at least 6 dB above the effects while speaking'+(g==null?'':' (yours '+g.toFixed(1)+' dB)')]
     ]);
