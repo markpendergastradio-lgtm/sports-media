@@ -228,7 +228,7 @@ body.noscroll{overflow:hidden}
     </table></div>
     <div class="toast" id="toast" role="status"></div>
     <div class="tot"><span id="tLen"></span><span id="tDiff"></span></div>
-    <div class="pdfrow"><button class="pdfb" id="bPdfC">Export clock PDF</button><span class="gdm" id="pdfMsgC"></span></div>
+    <div class="pdfrow"><button class="pdfb" id="bPdfC">Export clock PDF</button><button class="pdfb" id="bJpgC">Export clock JPG</button><span class="gdm" id="pdfMsgC"></span></div>
   </section>
 </main>
 
@@ -252,7 +252,7 @@ body.noscroll{overflow:hidden}
   <div class="panel" id="fill">
     <style>.low select{font:inherit;font-size:16px;width:100%;min-height:40px;border:1px solid var(--line);border-radius:6px;background:var(--panel);color:var(--ink);padding:4px 6px}.low select.bad{border-color:var(--bad);outline:1px solid var(--bad)}.low td.w{color:var(--bad);font-size:12px}.nm{display:grid;gap:3px;font-weight:600;font-size:14px;margin-bottom:10px;max-width:360px}.nm input{font:inherit;font-size:16px;min-height:40px;border:1px solid var(--line);border-radius:6px;background:var(--panel);color:var(--ink);padding:4px 8px}.gd{display:inline-flex;align-items:center;justify-content:center;min-height:40px;padding:6px 12px;border-radius:6px;background:#1a73e8;color:#fff;font-weight:600;text-decoration:none;justify-self:start}.gd:focus-visible{outline:2px solid #e0a106;outline-offset:2px}.gdm{font-size:13px;color:var(--mute)}.feat{display:grid;gap:8px;padding:4px 0}.rob{display:grid;border:1px solid var(--line);border-radius:8px;overflow:hidden}.robh{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 8px;background:#0f8b8d;color:#fff;padding:6px 10px;font-weight:700;font-size:14px}.robh b{background:#fff;color:#0f8b8d;border-radius:4px;padding:0 7px}.robh small{font-weight:400;opacity:.9;font-size:13px}.feat .rob textarea{border:0;border-radius:0}.feat textarea{font:inherit;font-size:16px;width:100%;border:1px solid var(--line);border-radius:6px;background:var(--panel);color:var(--ink);padding:6px 8px;resize:vertical}.feat textarea:focus-visible{outline:2px solid #e0a106}</style>
     <div class="lh"><h2>Step 2: fill the log</h2>
-      <div style="display:flex;gap:6px;flex-wrap:wrap"><button id="bClrP">Clear picks</button><button id="bCopy">Copy log</button><button class="pdfb" id="bPdfC2">Clock PDF</button></div></div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap"><button id="bClrP">Clear picks</button><button id="bCopy">Copy log</button><button class="pdfb" id="bPdfC2">Clock PDF</button><button class="pdfb" id="bJpgC2">Clock JPG</button></div></div>
     <p class="hint" style="margin:0 0 8px">Each slot only offers items from its own playlist or imaging type. Choose one for every slot, then write up your feature in the Feature plan at the bottom.</p>
     <ul class="rules" id="lrules" style="margin:0 0 10px"></ul>
     <div class="scroll"><table class="stack"><thead><tr><th>Time</th><th>Cat</th><th>Your pick</th><th>Dur</th></tr></thead><tbody id="log"></tbody></table></div>
@@ -296,7 +296,7 @@ body.noscroll{overflow:hidden}
     <label class="rob"><span class="robh"><b>3</b>Execution and mechanic<small>how it runs on air and how listeners take part: rules, scoring, prize, timing</small></span><textarea data-f="exec" placeholder="e.g. One clue per link, hardest first. Listeners guess by text or socials: 5 points on clue 1 down to 1 on clue 5. Read out a few guesses each time."></textarea></label>
     <label class="rob"><span class="robh"><b>4</b>Outro<small>back-announce, result and call to action</small></span><textarea data-f="outro" placeholder="e.g. That's Worst Ref XI. Vote on our socials, results after the sports news."></textarea></label>
   </div>
-  <div class="fpa"><a class="gd" id="fpSend" href="#feature" target="_blank" rel="noopener">Send to Google Docs</a><button class="pdfb" id="bPdfF">Download feature PDF</button><span class="gdm" id="fpMsg"></span></div>
+  <div class="fpa"><a class="gd" id="fpSend" href="#feature" target="_blank" rel="noopener">Send to Google Docs</a><button class="pdfb" id="bPdfF">Download feature PDF</button><button class="pdfb" id="bJpgF">Download feature JPG</button><span class="gdm" id="fpMsg"></span></div>
   <div class="gdm" id="pdfMsgF" style="margin-top:6px"></div>
 </div></section>
 
@@ -539,14 +539,15 @@ window.addEventListener('resize',()=>{const c=Math.round(dk.scrollLeft/Math.max(
 /* ---------- PDF export ---------- */
 {let dl=null;(async()=>{try{if(window.claude&&window.claude.use)dl=await window.claude.use('downloads')}catch(e){}})();
 let jsp=null;
-const loadPdf=()=>jsp||(jsp=new Promise((ok,no)=>{if(window.jspdf)return ok(window.jspdf.jsPDF);const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js';s.onload=()=>ok(window.jspdf.jsPDF);s.onerror=()=>{jsp=null;no(new Error('load'))};document.head.appendChild(s)}));
+const loadPdf=()=>jsp||(jsp=new Promise((ok,no)=>{if(window.jspdf)return ok(window.jspdf.jsPDF);const s=document.createElement('script');s.src='sims/jspdf.umd.min.js';s.onload=()=>ok(window.jspdf.jsPDF);s.onerror=()=>{jsp=null;no(new Error('load'))};document.head.appendChild(s)}));
 const hex=c=>[1,3,5].map(i=>parseInt(c.slice(i,i+2),16));
 const today=()=>{const d=new Date();return d.toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'})};
 const safe=s=>String(s||'').replace(/[^A-Za-z0-9 _.-]/g,'').trim().replace(/\s+/g,' ')||'student';
-async function savePdf(doc,name,msg){const blob=doc.output('blob');msg.style.color='var(--ok)';
-  if(dl){try{const r=await dl.save({filename:name,data:blob});msg.textContent=r.status==='saved'?'PDF saved.':'PDF sent.';return}catch(e){if(e&&(e.code==='declined'||e.code==='rate_limited')){msg.style.color='var(--bad)';msg.textContent=e.code==='declined'?'Download cancelled.':'Please wait a moment and try again.';return}}}
+async function savePdf(doc,name,msg){return saveBlob(doc.output('blob'),name,msg,'PDF')}
+async function saveBlob(blob,name,msg,kind){msg.style.color='var(--ok)';
+  if(dl){try{const r=await dl.save({filename:name,data:blob});msg.textContent=r.status==='saved'?kind+' saved.':kind+' sent.';return}catch(e){if(e&&(e.code==='declined'||e.code==='rate_limited')){msg.style.color='var(--bad)';msg.textContent=e.code==='declined'?'Download cancelled.':'Please wait a moment and try again.';return}}}
   const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();
-  msg.textContent='';msg.append('PDF ready. If it did not download, ');const o=document.createElement('a');o.href=url;o.target='_blank';o.rel='noopener';o.textContent='open it here';msg.append(o,'.')}
+  msg.textContent='';msg.append(kind+' ready. If it did not download, ');const o=document.createElement('a');o.href=url;o.target='_blank';o.rel='noopener';o.textContent='open it here';msg.append(o,'.')}
 function wheelPng(list){const c=document.createElement('canvas');c.width=c.height=900;const x=c.getContext('2d'),cx=450,cy=450;
   const tot=Math.max(3600,list.reduce((a,k)=>a+T[k].d,0));let t=0;
   x.fillStyle='#fff';x.fillRect(0,0,900,900);x.beginPath();x.arc(cx,cy,440,0,7);x.fillStyle='#f1f3f5';x.fill();
@@ -587,7 +588,38 @@ async function featurePdf(msg){if(!FB.some(([f])=>(fp[f]||'').trim())){msg.style
     doc.setFont('helvetica','normal');doc.setFontSize(9);doc.text(s,196-3,y+6.2,{align:'right'});doc.setTextColor(fp[f]?26:130,fp[f]?29:130,fp[f]?34:130);
     doc.setFontSize(11);doc.text(lines,18,y+15.5);doc.setDrawColor(211,215,220);doc.rect(14,y,182,hgt-4);y+=hgt+4;doc.setTextColor(26,29,34)});
   await savePdf(doc,`Feature plan - ${safe(nm)}.pdf`,msg)}
-$('bPdfC').onclick=()=>clockPdf($('pdfMsgC'));$('bPdfC2').onclick=()=>{clockPdf($('pdfMsgC'));$('pdfMsgC').scrollIntoView({block:'nearest'})};$('bPdfF').onclick=()=>featurePdf($('pdfMsgF'));}
+$('bPdfC').onclick=()=>clockPdf($('pdfMsgC'));$('bPdfC2').onclick=()=>{clockPdf($('pdfMsgC'));$('pdfMsgC').scrollIntoView({block:'nearest'})};$('bPdfF').onclick=()=>featurePdf($('pdfMsgF'));
+function wrapL(x,txt,w){const out=[];String(txt).split('\n').forEach(par=>{let l='';par.split(/\s+/).forEach(wd=>{const t=l?l+' '+wd:wd;if(x.measureText(t).width>w&&l){out.push(l);l=wd}else l=t});out.push(l)});return out}
+function jHead(x,W,title,sub){x.fillStyle='#2b3440';x.fillRect(0,0,W,96);x.fillStyle='#fff';x.textBaseline='middle';x.textAlign='left';x.font='bold 40px Arial';x.fillText(title,40,48);x.font='22px Arial';x.textAlign='right';x.fillText(sub,W-40,48);x.textAlign='left';x.fillStyle='#1a1d22'}
+async function toJpg(c,name,msg){const blob=await new Promise(r=>c.toBlob(r,'image/jpeg',0.92));if(!blob){msg.style.color='var(--bad)';msg.textContent='Could not make the image.';return}await saveBlob(blob,name,msg,'JPG')}
+async function clockJpg(msg){if(!clock.length){msg.style.color='var(--bad)';msg.textContent='Build a clock first.';return}
+  const nm=$('stu').value.trim(),W=1400,RH=40;const rows=clock.length;const H=96+40+620+60+104+RH*(rows+1)+90;
+  const c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,W,H);
+  jHead(x,W,'Radio clock',(nm?nm+' · ':'')+today());
+  const img=new Image();await new Promise(r=>{img.onload=r;img.onerror=r;img.src=wheelPng(clock)});x.drawImage(img,40,136,600,600);
+  let y=160;x.font='bold 30px Arial';x.fillText('Rule checks',690,y);y+=46;x.font='22px Arial';
+  lastR.forEach(([ok,txt])=>{x.font='bold 20px Arial';x.fillStyle=ok?'#1d7a46':'#c4221f';x.fillText(ok?'PASS':'FAIL',690,y);x.font='22px Arial';x.fillStyle='#1a1d22';const ls=wrapL(x,txt,600);ls.forEach((l,i)=>x.fillText(l,760,y+i*28));y+=28*ls.length+8});
+  const pass=lastR.filter(r=>r[0]).length;x.font='bold 26px Arial';x.fillText(`Score: ${pass} / ${lastR.length}`,690,y+14);
+  y=136+620+40;x.font='bold 28px Arial';x.fillText('Rotation',40,y);y+=40;x.font='20px Arial';
+  ['A','B','C','D'].forEach((k,i)=>{const n=LIB[k].length,per=clock.filter(z=>z===k).length;const cx2=40+(i%2)*660,cy2=y+Math.floor(i/2)*34;x.fillStyle=T[k].c;x.fillRect(cx2,cy2-16,8,26);x.fillStyle='#1a1d22';x.fillText(`${k} ${T[k].l}: ${n} songs, ${per}/hr`+(per?`, back every ${(n/per).toFixed(1)} hrs`:''),cx2+16,cy2,630)});
+  y+=84;const cols=[40,150,280,560,1260];x.fillStyle='#e9ebee';x.fillRect(40,y-26,W-80,RH);x.fillStyle='#1a1d22';x.font='bold 20px Arial';['Start','Cat','Element','Pick from the log'].forEach((l,i)=>x.fillText(l,cols[i]+8,y-6));x.textAlign='right';x.fillText('Dur',W-48,y-6);x.textAlign='left';y+=RH;
+  let t=0;x.font='20px Arial';clock.forEach((k,i)=>{const it=itemOf(picks[i]);const d=it?it.d:T[k].d;const pick=it?it.t:(k==='FEAT'?'See feature plan':(T[k].m||T[k].i)?'(not chosen yet)':'');
+    x.fillStyle='#1a1d22';x.fillText(fmt(t),cols[0]+8,y-8);x.fillStyle=T[k].c;x.fillRect(cols[1],y-32,90,28);x.fillStyle='#fff';x.font='bold 18px Arial';x.textAlign='center';x.fillText(T[k].n,cols[1]+45,y-12);x.textAlign='left';x.font='20px Arial';
+    x.fillStyle='#1a1d22';x.fillText(T[k].l,cols[2]+8,y-8);x.fillStyle=it?'#1a1d22':'#78808a';x.fillText(pick,cols[3]+8,y-8,680);x.fillStyle='#1a1d22';x.textAlign='right';x.fillText(fmt(d),W-48,y-8);x.textAlign='left';
+    x.fillStyle='#d3d7dc';x.fillRect(40,y,W-80,1);y+=RH;t+=d});
+  x.fillStyle='#1a1d22';x.font='bold 24px Arial';x.textAlign='right';x.fillText(`Hour length ${fmt(t)}  (${t>=3600?'over':'under'} by ${fmt(Math.abs(t-3600))})`,W-48,y+10);x.textAlign='left';
+  await toJpg(c,`Radio clock - ${safe(nm)}.jpg`,msg)}
+async function featureJpg(msg){if(!FB.some(([f])=>(fp[f]||'').trim())){msg.style.color='var(--bad)';msg.textContent='Write your feature plan first.';return}
+  const nm=$('stu').value.trim(),W=1400;const m=document.createElement('canvas').getContext('2d');m.font='26px Arial';
+  const blocks=FB.map(([f,l,s])=>({l,s,lines:wrapL(m,(fp[f]||'').trim()||'(left blank)',W-140)}));
+  const H=96+90+blocks.reduce((a,b)=>a+60+b.lines.length*36+40+24,0)+20;
+  const c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,W,H);
+  jHead(x,W,'Feature plan',(nm?nm+' · ':'')+today());
+  let y=150;x.fillStyle='#1a1d22';x.font='bold 24px Arial';x.fillText('Name:',40,y);x.font='24px Arial';x.fillText(nm||'—',130,y);x.font='bold 24px Arial';x.fillText('Feature slot:',700,y);x.font='24px Arial';x.fillText($('fpSlot').value?`starts ${$('fpSlot').value} into the hour`:'not chosen',860,y);y+=40;
+  blocks.forEach((b,n)=>{const h=60+b.lines.length*36+40;x.fillStyle='#0f8b8d';x.fillRect(40,y,W-80,60);x.fillStyle='#fff';x.font='bold 28px Arial';x.fillText(`${n+1}  ${b.l}`,64,y+31);x.font='20px Arial';x.textAlign='right';x.fillText(b.s,W-64,y+31);x.textAlign='left';
+    x.strokeStyle='#d3d7dc';x.lineWidth=2;x.strokeRect(40,y,W-80,h);x.fillStyle='#1a1d22';x.font='26px Arial';b.lines.forEach((l,i)=>x.fillText(l,64,y+100+i*36));y+=h+24});
+  await toJpg(c,`Feature plan - ${safe(nm)}.jpg`,msg)}
+$('bJpgC').onclick=()=>clockJpg($('pdfMsgC'));$('bJpgC2').onclick=()=>{clockJpg($('pdfMsgC'));$('pdfMsgC').scrollIntoView({block:'nearest'})};$('bJpgF').onclick=()=>featureJpg($('pdfMsgF'));}
 document.querySelectorAll('[data-gk]').forEach(s=>s.style.background=T[s.dataset.gk].c);
 render();
 }
