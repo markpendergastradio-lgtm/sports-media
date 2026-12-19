@@ -22,8 +22,8 @@
     <div class="pv" id="pv"></div>
   </div>
   <div class="row" style="margin-top:10px"><button id="go">▶ Start the match (75 seconds)</button><span class="small" id="keys">Keys: <kbd>1</kbd> wide <kbd>2</kbd> tight <kbd>3</kbd> player close-up <kbd>4</kbd> crowd</span></div>
-  <div class="tip" style="margin-top:12px"><b>Real match mode:</b> direct 75 seconds of Plymouth Argyle v Blackburn Rovers, including Obafemi's goal. Choose all four files in the <i>clips</i> folder of the GA Match Gallery match pack (CAM1-Wide, CAM2-Tight, CAM3-18-yard-left, CAM4-18-yard-right). The footage stays on your computer.
-    <div class="row" style="margin-top:8px;align-items:center"><input type="file" id="realIn" accept="video/*" multiple><button class="ghost" id="realOff" hidden>Back to the animation</button><span class="small" id="realStat"></span></div></div>
+  <div class="tip" style="margin-top:12px"><b>Real match mode:</b> direct 75 seconds of Plymouth Argyle v Blackburn Rovers around one of the three goals. Pick a goal, then choose the four camera files (CAM1-Wide, CAM2-Tight, CAM3-18-yard-left, CAM4-18-yard-right) from the matching folder of the GA Match Gallery pack. The footage stays on your computer.
+    <div class="row" style="margin-top:8px;align-items:center"><select id="realScen"></select><input type="file" id="realIn" accept="video/*" multiple><button class="ghost" id="realOff" hidden>Back to the animation</button><span class="small" id="realStat"></span></div></div>
 </section>
 <aside class="card">
   <h2>Director's rules</h2>
@@ -84,21 +84,30 @@ function drawCrowd(c,W,H,t){const ph=phaseAt(t)[2];const jump=(ph==='celebrate'|
   for(let row=0;row<6;row++)for(let i=0;i<14;i++){const x=i*W/13+(row%2)*W/26,y=H*0.15+row*H*0.15+Math.sin(t*8+i+row)*H*0.03*jump;c.fillStyle=['#c8382f','#e8e8e8','#c8382f','#333'][Math.floor(r()*4)];c.fillRect(x-W*0.025,y,W*0.05,H*0.14);c.fillStyle='#b07a55';c.beginPath();c.arc(x,y-H*0.03,W*0.018,0,7);c.fill();
     if(jump>0.5&&(i+row)%3===0){c.fillStyle='#b07a55';c.fillRect(x-W*0.03,y-H*0.12+Math.sin(t*8+i)*H*0.02,W*0.01,H*0.1);}}}
 /* ---------- real match mode: Plymouth v Blackburn, pack time 320 s to 395 s (about 14:20 to 15:35) ---------- */
-const REAL={on:false,start:320,vids:[],names:['Wide','Tight','18-yard left','18-yard right']};
-const REAL_PHASES=[[0,26,'play',[0],[1]],[26,33.5,'attack',[0,1],[2]],[33.5,36,'goal',[0],[2]],[36,40,'celebrate',[0,1],[2]],[40,48,'fans',[1],[0]],[48,72,'crowd',[0,1],[2]],[72,75,'restart',[0],[2]]];
-const REAL_CUE={play:'Open play',attack:'Plymouth attack: ball in the final third',goal:'SHOT! Obafemi',celebrate:'GOAL! Players celebrate',fans:'Fans going wild (Tight is on them)',crowd:'Celebrations: Wide and Tight both on the crowd',restart:'Back to the halfway line for the restart'};
+const SCENS=[
+ {label:"Goal 1: Obafemi 15' (files in the clips folder)",folder:'clips',start:320,clock:860,score:[0,0],goalAt:34.6,after:[1,0],goalWin:[34,35.2],ban:3,banTxt:'Never on the empty 18-yard right camera',
+  phases:[[0,26,'play',[0],[1]],[26,33.5,'attack',[0,1],[2]],[33.5,36,'goal',[0],[2]],[36,40,'celebrate',[0,1],[2]],[40,48,'fans',[1],[0]],[48,72,'crowd',[0,1],[2]],[72,75,'restart',[0],[2]]],banUntil:48,
+  cue:{play:'Open play',attack:'Plymouth attack: ball in the final third',goal:'SHOT! Obafemi',celebrate:'GOAL! Players celebrate',fans:'Fans going wild (Tight is on them)',crowd:'Celebrations: Wide and Tight both on the crowd',restart:'Back to the halfway line for the restart'},
+  rules:`<li>Open play: stay on the <b>Wide</b> (1). Go <b>Tight</b> (2) only when Plymouth get into the final third.</li><li>Goal: be on the <b>Wide</b> as the shot goes in. The <b>18-yard left</b> (3) is the back-up angle.</li><li>Celebration: stay with the players, then cut to <b>Tight</b> (2) when it finds the fans.</li><li>Never use the <b>18-yard right</b> (4) while the action is at the other end.</li><li>Hold each shot at least 2 seconds.</li>`},
+ {label:"Goal 2: Rankin-Costello 86' (Goal 2 - Blackburn 86 min)",folder:'Goal 2 - Blackburn 86 min',start:15,clock:5110,score:[1,0],goalAt:35.5,after:[1,1],goalWin:[34,36],ban:3,banTxt:'Never on the 18-yard right camera at the empty end',
+  phases:[[0,28,'pressure',[0],[1,2]],[28,34,'corner',[0,1],[2]],[34,37,'goal',[0],[2]],[37,48,'celebrate',[0],[2]],[48,72,'bench',[1],[0]],[72,75,'restart',[0],[2]]],banUntil:75,
+  cue:{pressure:'Blackburn pressing at the Plymouth end',corner:'Corner to Blackburn: ball into the box',goal:'HEADER! Rankin-Costello',celebrate:'1-1! Blackburn players celebrate',bench:'Tight has the dugouts: show the reaction',restart:'Plymouth wait to restart'},
+  rules:`<li>Blackburn are attacking the left goal: stay on the <b>Wide</b> (1), with the <b>18-yard left</b> (3) as your second angle.</li><li>Corner: go <b>Tight</b> (2) on the box if you like, but be back on the <b>Wide</b> for the header.</li><li>After the celebration, the <b>Tight</b> (2) finds the dugouts: use it for the reaction.</li><li>Never use the <b>18-yard right</b> (4): the action is all at the other end.</li><li>Hold each shot at least 2 seconds.</li>`},
+ {label:"Goal 3: Whittaker 90+7' (Goal 3 - Whittaker 90+7)",folder:'Goal 3 - Whittaker 90+7',start:15,clock:5731,score:[1,1],goalAt:35.5,after:[2,1],goalWin:[34,36],ban:2,banTxt:'Never on the 18-yard left camera at the empty end',
+  phases:[[0,26,'play',[0],[1]],[26,34,'attack',[0,1],[3]],[34,37,'goal',[0],[3]],[37,40,'celebrate',[0],[1]],[40,75,'fans',[1],[0]]],banUntil:75,
+  cue:{play:'Stoppage time: open play',attack:'Plymouth attack the right goal',goal:'HEADER! Whittaker',celebrate:'2-1! Late winner',fans:'Home fans going wild (Tight is on them)'},
+  rules:`<li>Plymouth now attack the right goal: stay on the <b>Wide</b> (1), with the <b>18-yard right</b> (4) as the back-up angle.</li><li>Goal: be on the <b>Wide</b> as the header goes in.</li><li>Then cut to <b>Tight</b> (2) for the fans and hold it: this is the moment of the match.</li><li>Never use the <b>18-yard left</b> (3): the action is all at the other end.</li><li>Hold each shot at least 2 seconds.</li>`}
+];
+const REAL={on:false,sc:SCENS[0],get start(){return this.sc.start},set start(v){this.sc.start=v},vids:[],names:['Wide','Tight','18-yard left','18-yard right']};
+$('#realScen').innerHTML=SCENS.map((c,i)=>`<option value="${i}">${c.label}</option>`).join('');
+$('#realScen').onchange=e=>{REAL.sc=SCENS[+e.target.value];if(REAL.on){setReal(true);REAL.vids.forEach(v=>v.currentTime=REAL.start);}};
 const NORMAL_RULES=$('#rules').innerHTML;
-const REAL_RULES=`<li>Open play: stay on the <b>Wide</b> (1). Go <b>Tight</b> (2) only when Plymouth get into the final third.</li>
-  <li>Goal: be on the <b>Wide</b> as the shot goes in. The <b>18-yard left</b> (3) is the back-up angle.</li>
-  <li>Celebration: stay with the players, then cut to <b>Tight</b> (2) when it finds the fans.</li>
-  <li>Never use the <b>18-yard right</b> (4) while the action is at the other end.</li>
-  <li>Hold each shot at least 2 seconds.</li>`;
-function rPhase(t){return REAL_PHASES.find(p=>t>=p[0]&&t<p[1])||REAL_PHASES[REAL_PHASES.length-1];}
+function rPhase(t){const P=REAL.sc.phases;return P.find(p=>t>=p[0]&&t<p[1])||P[P.length-1];}
 function coverV(c,v,W,H){const vw=v.videoWidth,vh=v.videoHeight;c.fillStyle='#000';c.fillRect(0,0,W,H);if(!vw)return;const k=Math.max(W/vw,H/vh);c.drawImage(v,(W-vw*k)/2,(H-vh*k)/2,vw*k,vh*k);}
-function setReal(on){REAL.on=on;$('#realOff').hidden=!on;$('#rules').innerHTML=on?REAL_RULES:NORMAL_RULES;
+function setReal(on){REAL.on=on;$('#realOff').hidden=!on;$('#rules').innerHTML=on?REAL.sc.rules:NORMAL_RULES;
   const names=on?REAL.names:CAMS;$$('#pv figcaption').forEach((f,i)=>f.textContent=(i+1)+' '+names[i]);
   $('#keys').innerHTML=on?'Keys: <kbd>1</kbd> wide <kbd>2</kbd> tight <kbd>3</kbd> 18-yard left <kbd>4</kbd> 18-yard right':'Keys: <kbd>1</kbd> wide <kbd>2</kbd> tight <kbd>3</kbd> player close-up <kbd>4</kbd> crowd';
-  $('#realStat').textContent=on?'Real match loaded: press Start':'';t=0;}
+  $('#realStat').textContent=on?'Real match loaded: press Start':'';$('#go').textContent='▶ Start the match (75 seconds)';t=0;}
 $('#realIn').onchange=e=>{const fs=[...e.target.files];const pick=n=>fs.find(f=>f.name.toUpperCase().includes('CAM'+n));const got=[1,2,3,4].map(pick);
   if(got.some(f=>!f)){$('#realStat').textContent='Choose all four CAM1 to CAM4 files from the pack\'s clips folder.';return;}
   REAL.vids.forEach(v=>{URL.revokeObjectURL(v.src);v.remove();});
@@ -123,13 +132,13 @@ function frame(now){
     let s=best.includes(live)?1:okay.includes(live)?0.5:0;
     if(!REAL.on&&name==='play'&&live===1&&(bx>70||bx<35))s=Math.max(s,0.8);
     if(!REAL.on&&['play','attack','foul','restart'].includes(name)&&live===3){s=0;crowdInPlay+=1/60;}
-    if(REAL.on&&t<48&&live===3){s=0;crowdInPlay+=1/60;}
+    if(REAL.on&&t<REAL.sc.banUntil&&live===REAL.sc.ban){s=0;crowdInPlay+=1/60;}
     if(!REAL.on&&name==='goal'&&live===0&&t>21.9&&t<22.2)goalOnWide=true;
-    if(REAL.on&&name==='goal'&&live===0&&t>34&&t<35.2)goalOnWide=true;
+    if(REAL.on&&name==='goal'&&live===0&&t>REAL.sc.goalWin[0]&&t<REAL.sc.goalWin[1])goalOnWide=true;
     tot++;pts+=s;}
   if(REAL.on){for(let i=0;i<4;i++)coverV(pvc[i],REAL.vids[i],320,180);coverV(pg,REAL.vids[live],960,430);
-    pg.fillStyle='rgba(10,20,25,.85)';pg.fillRect(20,20,250,38);pg.fillStyle='#fff';pg.font='700 18px Poppins,Arial';pg.fillText('PLY  '+(t>=34.6?1:0)+' - 0  BLB',32,46);pg.font='600 15px Poppins,Arial';const ms=860+t;pg.fillText(String(Math.floor(ms/60)).padStart(2,'0')+':'+String(Math.floor(ms%60)).padStart(2,'0'),205,45);
-    $('#cue').textContent=running||t>0?REAL_CUE[phaseAt(t)[2]]:'';if(running)$('#score').textContent=Math.round(pts/Math.max(1,tot)*100)+'%';requestAnimationFrame(frame);return;}
+    pg.fillStyle='rgba(10,20,25,.85)';pg.fillRect(20,20,250,38);pg.fillStyle='#fff';pg.font='700 18px Poppins,Arial';const sc=REAL.sc,sco=t>=sc.goalAt?sc.after:sc.score;pg.fillText('PLY  '+sco[0]+' - '+sco[1]+'  BLB',32,46);pg.font='600 15px Poppins,Arial';const ms=sc.clock+t;pg.fillText(String(Math.floor(ms/60)).padStart(2,'0')+':'+String(Math.floor(ms%60)).padStart(2,'0'),205,45);
+    $('#cue').textContent=running||t>0?REAL.sc.cue[phaseAt(t)[2]]:'';if(running)$('#score').textContent=Math.round(pts/Math.max(1,tot)*100)+'%';requestAnimationFrame(frame);return;}
   for(let i=0;i<4;i++)RENDER[i](pvc[i],320,180,t);
   RENDER[live](pg,960,430,t);
   // score bug and clock
@@ -139,7 +148,7 @@ function frame(now){
   requestAnimationFrame(frame);
 }
 function finish(){const pc=Math.round(pts/Math.max(1,tot)*100);$('#score').textContent=pc+'%';$('#grade').textContent=pc>=80?'Broadcast ready':pc>=60?'Getting there':'Keep practising';
-  setChecks($('#report'),[[goalOnWide,'On the wide shot when the goal went in'],[crowdInPlay<0.5,(REAL.on?'Never on the empty 18-yard right camera':'Never on the crowd while the ball was in play')+(crowdInPlay>=0.5?' ('+crowdInPlay.toFixed(1)+' s)':'')],[fast===0,'Every shot held for at least 2 seconds'+(fast?' ('+fast+' quick cuts)':'')],[cuts.length>=5,'Used enough cuts to follow the story ('+cuts.length+')']]);
+  setChecks($('#report'),[[goalOnWide,'On the wide shot when the goal went in'],[crowdInPlay<0.5,(REAL.on?REAL.sc.banTxt:'Never on the crowd while the ball was in play')+(crowdInPlay>=0.5?' ('+crowdInPlay.toFixed(1)+' s)':'')],[fast===0,'Every shot held for at least 2 seconds'+(fast?' ('+fast+' quick cuts)':'')],[cuts.length>=5,'Used enough cuts to follow the story ('+cuts.length+')']]);
   $('#go').disabled=false;$('#go').textContent='▶ Play again';}
 $('#go').onclick=()=>{t=0;live=0;lastCut=-10;cuts=[];tot=0;pts=0;fast=0;crowdInPlay=0;goalOnWide=false;$('#log').innerHTML='';$('#report').innerHTML='';$('#grade').textContent='';$$('#pv figure').forEach((f,k)=>f.classList.toggle('live',k===0));startAt=performance.now();running=true;$('#go').disabled=true;
   if(REAL.on){REAL.vids.forEach(v=>{v.currentTime=REAL.start;});setTimeout(()=>REAL.vids.forEach(v=>v.play().catch(()=>{})),150);}};
