@@ -7,7 +7,13 @@
 <main>
 <section class="card">
   <canvas id="vid" width="960" height="400" aria-label="Preview of the speed-ramped clip"></canvas>
+  <video id="rv" muted playsinline preload="auto" hidden></video>
   <div class="row" style="margin-top:10px"><button id="play">▶ Play preview</button><span class="small" id="tc">–</span></div>
+  <div class="row" style="margin-top:10px;align-items:center"><label class="small" style="display:flex;gap:8px;align-items:center">Use real footage <input type="file" id="clipIn" accept="video/*"></label><button class="ghost" id="clipOff" hidden>Back to the animation</button></div>
+  <div id="winRow" hidden style="margin-top:8px">
+    <label class="small" style="display:flex;gap:10px;align-items:center">Window start <input type="range" id="win" min="0" step="0.04" value="0" style="flex:1"> <output id="winOut"></output></label>
+    <p class="small" style="margin:6px 0 0">Slide the window until the strike, header or save is on the frame shown (that frame sits on the <b>contact</b> line, 2.5 s into the 6-second window). Then shape the curve and press Play.</p>
+  </div>
   <h3>Speed curve <span class="small">(click to add a point, drag to move, double-click to delete)</span></h3>
   <canvas id="crv" width="960" height="240" style="background:#fff;border:1px solid var(--rule)" aria-label="Speed curve editor"></canvas>
   <div class="readout"><div><span>Output length</span><b id="len">–</b></div><div><span>Slowest speed</span><b id="min">–</b></div><div><span>Speed at contact</span><b id="atk">–</b></div><div><span>Smooth frames?</span><b id="smooth">–</b></div></div>
@@ -19,6 +25,7 @@
   <div class="row" style="margin-top:12px"><button id="check">Check my ramp</button><button class="ghost" id="reset">Reset curve</button></div>
   <ul class="checks" id="checks"></ul>
   <p class="small" style="margin-top:12px">Score: <span class="score" id="score">0</span> / 1</p>
+  <div class="tip"><b>Real footage:</b> open a camera from the GA Match Gallery match pack (Plymouth v Blackburn), for example <i>CAM3-18-yard-left.mp4</i>: Obafemi's goal is about 6 minutes in. The clip stays on your computer.</div>
   <div class="tip">On a 25 fps timeline you can slow 50 fps footage to 50% and 100 fps footage to 25% before frames start repeating and the motion stutters.</div>
 </aside>
 </main>
@@ -61,9 +68,22 @@ function scene(s){const W=960,H=400;vc.fillStyle='#1b2b45';vc.fillRect(0,0,W,140
   vc.fillStyle='#fff';vc.beginPath();vc.arc(bx,by,9,0,7);vc.fill();vc.fillStyle='#222';vc.beginPath();vc.arc(bx+3,by-2,3.5,0,7);vc.fill();
   vc.fillStyle='rgba(0,0,0,.6)';vc.fillRect(14,14,300,30);vc.fillStyle='#fff';vc.font='600 15px Poppins,Arial';}
 let playing=false,srcT=0,last=0;
-function frame(now){const dt=(now-last)/1000;last=now;if(playing){srcT+=dt*speedAt(srcT)/100;if(srcT>=SRC){srcT=SRC;playing=false;}}
+/* real footage mode */
+const rv=$('#rv');let real=false,win0=0,rvURL=null;
+function drawReal(){const vw=rv.videoWidth,vh=rv.videoHeight;vc.fillStyle='#000';vc.fillRect(0,0,960,400);if(!vw)return;const k=Math.max(960/vw,400/vh),dw=vw*k,dh=vh*k;vc.drawImage(rv,(960-dw)/2,(400-dh)/2,dw,dh);
+  vc.fillStyle='rgba(0,0,0,.6)';vc.fillRect(14,14,300,30);vc.fillStyle='#fff';vc.font='600 15px Poppins,Arial';}
+function showContact(){if(!real)return;rv.pause();srcT=CONTACT;rv.currentTime=Math.min(win0+CONTACT,(rv.duration||0)-0.05);}
+$('#clipIn').onchange=e=>{const f=e.target.files[0];if(!f)return;if(rvURL)URL.revokeObjectURL(rvURL);rvURL=URL.createObjectURL(f);rv.src=rvURL;rv.load();
+  rv.onloadedmetadata=()=>{real=true;playing=false;const w=$('#win');w.max=Math.max(0,rv.duration-SRC);w.value=Math.min(+w.value,+w.max);win0=+w.value;$('#winRow').hidden=false;$('#clipOff').hidden=false;$('#winOut').textContent=fmtT(win0);showContact();};};
+$('#win').oninput=e=>{win0=+e.target.value;$('#winOut').textContent=fmtT(win0);showContact();};
+$('#clipOff').onclick=()=>{real=false;playing=false;rv.pause();rv.removeAttribute('src');rv.load();if(rvURL)URL.revokeObjectURL(rvURL);rvURL=null;$('#winRow').hidden=true;$('#clipOff').hidden=true;$('#clipIn').value='';srcT=0;};
+function fmtT(t){const m=Math.floor(t/60),s=t%60;return m+':'+(s<10?'0':'')+s.toFixed(1);}
+function frame(now){const dt=(now-last)/1000;last=now;
+  if(real){if(playing){rv.playbackRate=clamp(speedAt(srcT)/100,0.0625,4);srcT=rv.currentTime-win0;if(srcT>=SRC||rv.ended){srcT=SRC;playing=false;rv.pause();}}
+    drawReal();vc.fillText('window '+clamp(srcT,0,SRC).toFixed(2)+'s  speed '+Math.round(speedAt(srcT))+'%',24,35);$('#tc').textContent=playing?'Playing…':(srcT===CONTACT?'Showing the contact frame':'Stopped');requestAnimationFrame(frame);return;}
+  if(playing){srcT+=dt*speedAt(srcT)/100;if(srcT>=SRC){srcT=SRC;playing=false;}}
   const f=+$('#fps').value,shown=Math.floor(srcT*f)/f;scene(shown);vc.fillText('source '+shown.toFixed(2)+'s  speed '+Math.round(speedAt(srcT))+'%',24,35);$('#tc').textContent=playing?'Playing…':'Stopped';requestAnimationFrame(frame);}
-$('#play').onclick=()=>{srcT=0;playing=true;};
+$('#play').onclick=()=>{srcT=0;playing=true;if(real){rv.currentTime=win0;rv.playbackRate=speedAt(0)/100;rv.play().catch(()=>{});}};
 $('#check').onclick=()=>{const lim=25/+$('#fps').value*100,mn=Math.min(...K.map(k=>k[1])),L=outLen();
   let steep=false;for(let i=0;i<K.length-1;i++){const [a,va]=K[i],[b,vb]=K[i+1];if(Math.abs(vb-va)>30&&b-a<0.3)steep=true;}
   const pre=[0,0.5,1,1.5].every(s=>speedAt(s)>=95), post=[4,4.5,5,5.5,6].every(s=>speedAt(s)>=95);
