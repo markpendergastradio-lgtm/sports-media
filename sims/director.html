@@ -21,11 +21,13 @@
     <div class="pgm"><canvas id="pgm" width="960" height="430" aria-label="Programme output"></canvas><span>PROGRAMME</span><div id="cue"></div></div>
     <div class="pv" id="pv"></div>
   </div>
-  <div class="row" style="margin-top:10px"><button id="go">▶ Start the match (75 seconds)</button><span class="small">Keys: <kbd>1</kbd> wide <kbd>2</kbd> tight <kbd>3</kbd> player close-up <kbd>4</kbd> crowd</span></div>
+  <div class="row" style="margin-top:10px"><button id="go">▶ Start the match (75 seconds)</button><span class="small" id="keys">Keys: <kbd>1</kbd> wide <kbd>2</kbd> tight <kbd>3</kbd> player close-up <kbd>4</kbd> crowd</span></div>
+  <div class="tip" style="margin-top:12px"><b>Real match mode:</b> direct 75 seconds of Plymouth Argyle v Blackburn Rovers, including Obafemi's goal. Choose all four files in the <i>clips</i> folder of the GA Match Gallery match pack (CAM1-Wide, CAM2-Tight, CAM3-18-yard-left, CAM4-18-yard-right). The footage stays on your computer.
+    <div class="row" style="margin-top:8px;align-items:center"><input type="file" id="realIn" accept="video/*" multiple><button class="ghost" id="realOff" hidden>Back to the animation</button><span class="small" id="realStat"></span></div></div>
 </section>
 <aside class="card">
   <h2>Director's rules</h2>
-  <ul class="checks" style="margin-top:0">
+  <ul class="checks" style="margin-top:0" id="rules">
     <li>Live play: stay on the <b>wide</b> (1). Go <b>tight</b> (2) only when the ball is in the final third.</li>
     <li>Goal: be on the <b>wide</b> when the shot goes in.</li>
     <li>Celebration: the <b>scorer close-up</b> (3), then the <b>crowd</b> (4).</li>
@@ -46,7 +48,7 @@ const DUR=75, CAMS=['Wide','Tight','Player close-up','Crowd'];
 const BALL=[[0,52,34],[4,40,30],[8,55,20],[12,72,12],[16,86,10],[19,95,24],[21,97,33],[22,105,35],[34,105,35],[35,52,34],[40,44,42],[45,58,52],[50,70,46],[56,70,46],[60,64,30],[65,80,28],[70,62,38],[75,52,34]];
 const PHASES=[[0,13,'play',[0],[1]],[13,21.5,'attack',[0,1],[]],[21.5,23,'goal',[0],[]],[23,30,'celebrate',[2],[1]],[30,34,'crowd',[3],[2]],[34,40,'restart',[0],[]],[40,49,'play',[0],[1]],[49,56,'foul',[1,2],[0]],[56,64,'play',[0],[1]],[64,68,'attack',[0,1],[]],[68,75,'play',[0],[1]]];
 const CUE={attack:'Ball in the final third',goal:'SHOT!',celebrate:'GOAL! Celebration',crowd:'Fans going wild',restart:'Kick-off',foul:'Foul: player down',play:'Open play'};
-function phaseAt(t){return PHASES.find(p=>t>=p[0]&&t<p[1])||PHASES[PHASES.length-1];}
+function phaseAt(t){if(REAL.on)return rPhase(t);return PHASES.find(p=>t>=p[0]&&t<p[1])||PHASES[PHASES.length-1];}
 function ballAt(t){for(let i=0;i<BALL.length-1;i++){const [t0,x0,y0]=BALL[i],[t1,x1,y1]=BALL[i+1];if(t>=t0&&t<=t1){const k=(t-t0)/(t1-t0||1),e=k*k*(3-2*k);return [lerp(x0,x1,e),lerp(y0,y1,e)];}}return [52,34];}
 const FORM=[[10,34],[25,12],[22,28],[22,42],[25,58],[40,20],[38,34],[40,50],[55,16],[55,34],[55,52]];
 function players(t){const [bx,by]=ballAt(t),r=[];
@@ -81,23 +83,53 @@ function drawClose(c,W,H,t){const ph=phaseAt(t)[2];const g=c.createLinearGradien
 function drawCrowd(c,W,H,t){const ph=phaseAt(t)[2];const jump=(ph==='celebrate'||ph==='crowd')?1:0.1;c.fillStyle='#1b2b45';c.fillRect(0,0,W,H);const r=rnd(3);
   for(let row=0;row<6;row++)for(let i=0;i<14;i++){const x=i*W/13+(row%2)*W/26,y=H*0.15+row*H*0.15+Math.sin(t*8+i+row)*H*0.03*jump;c.fillStyle=['#c8382f','#e8e8e8','#c8382f','#333'][Math.floor(r()*4)];c.fillRect(x-W*0.025,y,W*0.05,H*0.14);c.fillStyle='#b07a55';c.beginPath();c.arc(x,y-H*0.03,W*0.018,0,7);c.fill();
     if(jump>0.5&&(i+row)%3===0){c.fillStyle='#b07a55';c.fillRect(x-W*0.03,y-H*0.12+Math.sin(t*8+i)*H*0.02,W*0.01,H*0.1);}}}
+/* ---------- real match mode: Plymouth v Blackburn, pack time 320 s to 395 s (about 14:20 to 15:35) ---------- */
+const REAL={on:false,start:320,vids:[],names:['Wide','Tight','18-yard left','18-yard right']};
+const REAL_PHASES=[[0,26,'play',[0],[1]],[26,33.5,'attack',[0,1],[2]],[33.5,36,'goal',[0],[2]],[36,40,'celebrate',[0,1],[2]],[40,48,'fans',[1],[0]],[48,72,'crowd',[0,1],[2]],[72,75,'restart',[0],[2]]];
+const REAL_CUE={play:'Open play',attack:'Plymouth attack: ball in the final third',goal:'SHOT! Obafemi',celebrate:'GOAL! Players celebrate',fans:'Fans going wild (Tight is on them)',crowd:'Celebrations: Wide and Tight both on the crowd',restart:'Back to the halfway line for the restart'};
+const NORMAL_RULES=$('#rules').innerHTML;
+const REAL_RULES=`<li>Open play: stay on the <b>Wide</b> (1). Go <b>Tight</b> (2) only when Plymouth get into the final third.</li>
+  <li>Goal: be on the <b>Wide</b> as the shot goes in. The <b>18-yard left</b> (3) is the back-up angle.</li>
+  <li>Celebration: stay with the players, then cut to <b>Tight</b> (2) when it finds the fans.</li>
+  <li>Never use the <b>18-yard right</b> (4) while the action is at the other end.</li>
+  <li>Hold each shot at least 2 seconds.</li>`;
+function rPhase(t){return REAL_PHASES.find(p=>t>=p[0]&&t<p[1])||REAL_PHASES[REAL_PHASES.length-1];}
+function coverV(c,v,W,H){const vw=v.videoWidth,vh=v.videoHeight;c.fillStyle='#000';c.fillRect(0,0,W,H);if(!vw)return;const k=Math.max(W/vw,H/vh);c.drawImage(v,(W-vw*k)/2,(H-vh*k)/2,vw*k,vh*k);}
+function setReal(on){REAL.on=on;$('#realOff').hidden=!on;$('#rules').innerHTML=on?REAL_RULES:NORMAL_RULES;
+  const names=on?REAL.names:CAMS;$$('#pv figcaption').forEach((f,i)=>f.textContent=(i+1)+' '+names[i]);
+  $('#keys').innerHTML=on?'Keys: <kbd>1</kbd> wide <kbd>2</kbd> tight <kbd>3</kbd> 18-yard left <kbd>4</kbd> 18-yard right':'Keys: <kbd>1</kbd> wide <kbd>2</kbd> tight <kbd>3</kbd> player close-up <kbd>4</kbd> crowd';
+  $('#realStat').textContent=on?'Real match loaded: press Start':'';t=0;}
+$('#realIn').onchange=e=>{const fs=[...e.target.files];const pick=n=>fs.find(f=>f.name.toUpperCase().includes('CAM'+n));const got=[1,2,3,4].map(pick);
+  if(got.some(f=>!f)){$('#realStat').textContent='Choose all four CAM1 to CAM4 files from the pack\'s clips folder.';return;}
+  REAL.vids.forEach(v=>{URL.revokeObjectURL(v.src);v.remove();});
+  REAL.vids=got.map((f,i)=>{const v=document.createElement('video');v.src=URL.createObjectURL(f);v.muted=i!==0;v.playsInline=true;v.preload='auto';v.addEventListener('loadedmetadata',()=>{v.currentTime=REAL.start;},{once:true});return v;});
+  setReal(true);};
+$('#realOff').onclick=()=>{REAL.vids.forEach(v=>{v.pause();URL.revokeObjectURL(v.src);});REAL.vids=[];$('#realIn').value='';setReal(false);};
 const OFF=document.createElement('canvas');OFF.width=1920;OFF.height=860;const oc=OFF.getContext('2d');
 function drawTight(c,W,H,t){drawPitchView(oc,1920,860,t,1);const [bx,by]=ballAt(t),camX=clamp(bx,30,75);const [sx,sy]=proj(bx,by,camX,1,1920,860);const cw=1920/2.8,ch=860/2.8;const x=clamp(sx-cw/2,0,1920-cw),y=clamp(sy-ch*0.6,0,860-ch);c.drawImage(OFF,x,y,cw,ch,0,0,W,H);}
 const RENDER=[(c,W,H,t)=>drawPitchView(c,W,H,t,1),drawTight,drawClose,drawCrowd];
 $('#pv').innerHTML=CAMS.map((n,i)=>`<figure data-i="${i}"><canvas width="320" height="180"></canvas><figcaption>${i+1} ${n}</figcaption></figure>`).join('');
 const pvc=$$('#pv canvas').map(c=>c.getContext('2d')), pg=$('#pgm').getContext('2d');
 let t=0,running=false,live=0,lastCut=-10,cuts=[],tot=0,pts=0,fast=0,crowdInPlay=0,goalOnWide=false,startAt=0;
-function cut(i){if(!running||i===live)return;if(t-lastCut<2)fast++;live=i;lastCut=t;cuts.push([t,i]);$('#log').insertAdjacentHTML('beforeend',`<li>${t.toFixed(1)} s → ${i+1} ${CAMS[i]}</li>`);$('#log').scrollTop=1e5;$$('#pv figure').forEach((f,k)=>f.classList.toggle('live',k===live));}
+function cut(i){if(!running||i===live)return;if(t-lastCut<2)fast++;live=i;lastCut=t;cuts.push([t,i]);$('#log').insertAdjacentHTML('beforeend',`<li>${t.toFixed(1)} s → ${i+1} ${(REAL.on?REAL.names:CAMS)[i]}</li>`);$('#log').scrollTop=1e5;$$('#pv figure').forEach((f,k)=>f.classList.toggle('live',k===live));}
 $$('#pv figure').forEach(f=>f.onclick=()=>cut(+f.dataset.i));
 addEventListener('keydown',e=>{if(['1','2','3','4'].includes(e.key))cut(+e.key-1);});
 function frame(now){
-  if(running){t=(now-startAt)/1000; if(t>=DUR){t=DUR;running=false;finish();}
+  if(running){
+    if(REAL.on){const m=REAL.vids[0];t=Math.max(0,m.currentTime-REAL.start);REAL.vids.forEach((v,i)=>{if(i&&!v.seeking&&Math.abs(v.currentTime-m.currentTime)>0.15)v.currentTime=m.currentTime;});
+      if(t>=DUR){t=DUR;running=false;REAL.vids.forEach(v=>v.pause());finish();}}
+    else{t=(now-startAt)/1000; if(t>=DUR){t=DUR;running=false;finish();}}
     const ph=phaseAt(t),[, , name,best,okay]=ph; const [bx]=ballAt(t);
     let s=best.includes(live)?1:okay.includes(live)?0.5:0;
-    if(name==='play'&&live===1&&(bx>70||bx<35))s=Math.max(s,0.8);
-    if(['play','attack','foul','restart'].includes(name)&&live===3){s=0;crowdInPlay+=1/60;}
-    if(name==='goal'&&live===0&&t>21.9&&t<22.2)goalOnWide=true;
+    if(!REAL.on&&name==='play'&&live===1&&(bx>70||bx<35))s=Math.max(s,0.8);
+    if(!REAL.on&&['play','attack','foul','restart'].includes(name)&&live===3){s=0;crowdInPlay+=1/60;}
+    if(REAL.on&&t<48&&live===3){s=0;crowdInPlay+=1/60;}
+    if(!REAL.on&&name==='goal'&&live===0&&t>21.9&&t<22.2)goalOnWide=true;
+    if(REAL.on&&name==='goal'&&live===0&&t>34&&t<35.2)goalOnWide=true;
     tot++;pts+=s;}
+  if(REAL.on){for(let i=0;i<4;i++)coverV(pvc[i],REAL.vids[i],320,180);coverV(pg,REAL.vids[live],960,430);
+    pg.fillStyle='rgba(10,20,25,.85)';pg.fillRect(20,20,250,38);pg.fillStyle='#fff';pg.font='700 18px Poppins,Arial';pg.fillText('PLY  '+(t>=34.6?1:0)+' - 0  BLB',32,46);pg.font='600 15px Poppins,Arial';const ms=860+t;pg.fillText(String(Math.floor(ms/60)).padStart(2,'0')+':'+String(Math.floor(ms%60)).padStart(2,'0'),205,45);
+    $('#cue').textContent=running||t>0?REAL_CUE[phaseAt(t)[2]]:'';if(running)$('#score').textContent=Math.round(pts/Math.max(1,tot)*100)+'%';requestAnimationFrame(frame);return;}
   for(let i=0;i<4;i++)RENDER[i](pvc[i],320,180,t);
   RENDER[live](pg,960,430,t);
   // score bug and clock
@@ -107,9 +139,10 @@ function frame(now){
   requestAnimationFrame(frame);
 }
 function finish(){const pc=Math.round(pts/Math.max(1,tot)*100);$('#score').textContent=pc+'%';$('#grade').textContent=pc>=80?'Broadcast ready':pc>=60?'Getting there':'Keep practising';
-  setChecks($('#report'),[[goalOnWide,'On the wide shot when the goal went in'],[crowdInPlay<0.5,'Never on the crowd while the ball was in play'+(crowdInPlay>=0.5?' ('+crowdInPlay.toFixed(1)+' s)':'')],[fast===0,'Every shot held for at least 2 seconds'+(fast?' ('+fast+' quick cuts)':'')],[cuts.length>=5,'Used enough cuts to follow the story ('+cuts.length+')']]);
+  setChecks($('#report'),[[goalOnWide,'On the wide shot when the goal went in'],[crowdInPlay<0.5,(REAL.on?'Never on the empty 18-yard right camera':'Never on the crowd while the ball was in play')+(crowdInPlay>=0.5?' ('+crowdInPlay.toFixed(1)+' s)':'')],[fast===0,'Every shot held for at least 2 seconds'+(fast?' ('+fast+' quick cuts)':'')],[cuts.length>=5,'Used enough cuts to follow the story ('+cuts.length+')']]);
   $('#go').disabled=false;$('#go').textContent='▶ Play again';}
-$('#go').onclick=()=>{t=0;live=0;lastCut=-10;cuts=[];tot=0;pts=0;fast=0;crowdInPlay=0;goalOnWide=false;$('#log').innerHTML='';$('#report').innerHTML='';$('#grade').textContent='';$$('#pv figure').forEach((f,k)=>f.classList.toggle('live',k===0));startAt=performance.now();running=true;$('#go').disabled=true;};
+$('#go').onclick=()=>{t=0;live=0;lastCut=-10;cuts=[];tot=0;pts=0;fast=0;crowdInPlay=0;goalOnWide=false;$('#log').innerHTML='';$('#report').innerHTML='';$('#grade').textContent='';$$('#pv figure').forEach((f,k)=>f.classList.toggle('live',k===0));startAt=performance.now();running=true;$('#go').disabled=true;
+  if(REAL.on){REAL.vids.forEach(v=>{v.currentTime=REAL.start;});setTimeout(()=>REAL.vids.forEach(v=>v.play().catch(()=>{})),150);}};
 $$('#pv figure')[0].classList.add('live');
 requestAnimationFrame(frame);
 </script></body></html>
